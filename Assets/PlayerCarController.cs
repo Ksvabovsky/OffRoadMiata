@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,10 @@ public class PlayerCarController : MonoBehaviour
 
     public bool IsCarActive = false;
     public event Action OnCarActive;
+
+    public SteeringWheel wheel;
+    public bool steeringWheelactive;
+    public float wheelInput;
 
     [Header("Ustawienia Wygladzania")]
     [SerializeField] float steeringSmoothSpeed = 5f;     // Jak szybko prostuj¹/skrêcaj¹ siê ko³a
@@ -29,6 +34,9 @@ public class PlayerCarController : MonoBehaviour
 
     public Car_Drive_Script drive;
     private InputSystem_Actions inputActions;
+    public Car_Audio_System audioSystem;
+
+    public List<AudioSource> audioSources;
 
 
     void Awake()
@@ -37,11 +45,25 @@ public class PlayerCarController : MonoBehaviour
         instance = this;
     }
 
+    private void Start()
+    {
+        wheel = SteeringWheel.GetInstance();
+    }
+
     void OnEnable()
     {
         inputActions.Player.Enable();
 
         inputActions.Player.ChangeCam.performed += ChangeCamera;
+
+        drive.enabled = true;
+
+        audioSystem.enabled = true;
+
+        foreach (AudioSource source in audioSources)
+        {
+            source.enabled = true;
+        }
 
         if (IsCarActive)
         {
@@ -77,6 +99,12 @@ public class PlayerCarController : MonoBehaviour
             SmoothInput();
             if (drive)
             {
+
+                wheelInput = wheel.GetAngle();
+                if(steeringWheelactive)
+                {
+                    currentMovementInput.x = wheelInput;
+                }
                 drive.SetInputValues(currentMovementInput, currentBrakeInput, handbrakeInput);
             }
         }

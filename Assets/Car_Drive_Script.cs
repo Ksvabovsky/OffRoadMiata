@@ -242,6 +242,11 @@ public class Car_Drive_Script : MonoBehaviour
         return steeringInput.y;
     }
 
+    public float GetSpeed()
+    {
+        return speedKmh;
+    }
+
     public void InitiateTrails()
     {
         foreach (Axle axle in axles)
